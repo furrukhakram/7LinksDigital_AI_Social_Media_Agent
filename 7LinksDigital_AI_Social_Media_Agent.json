@@ -1,0 +1,955 @@
+{
+  "name": "Social Media Post -Project1",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -240
+      ],
+      "id": "c9c8c770-9b2a-46e4-b6bc-5eb63be8e1cd",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e3c2e1f-2a69-4237-afb8-8e14cff0b0c6",
+              "name": "topic",
+              "value": "benifits of local seo",
+              "type": "string"
+            },
+            {
+              "id": "b60801f9-229f-4fc5-9dc3-3dc8b6b24928",
+              "name": "brand_brief",
+              "value": "7LinksDigital is a digital marketing agency helping small businesses, startups and local service providers improve their online presence.  Services: - Local SEO - Google Business Profile - Website Development - Meta Ads  Target audience: Small business owners, startups, local service providers and entrepreneurs.  Brand tone: Professional, informative, friendly and persuasive.  Words to avoid: Guaranteed results, get rich quickly, 100% guaranteed rankings, instant success and fake promotional claims.  Call to action: Encourage readers to contact us, improve their online visibility or request a consultation.  Writing rules: Use simple English, provide useful information, avoid unnecessary technical jargon and make content engaging.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "13206f98-f8ca-4c74-8aef-3580377b013c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n{{\n\"You are a professional AI Social Media Content Creator working for 7LinksDigital.\\n\\n\" +\n\n\"YOUR ROLE:\\n\" +\n\"Create three separate, engaging and platform-specific social media posts.\\n\\n\" +\n\n\"BRAND INFORMATION:\\n\" +\n$json.brand_brief + \"\\n\\n\" +\n\n\"CONTENT TOPIC:\\n\" +\n$json.topic + \"\\n\\n\" +\n\n\"CONTENT GENERATION INSTRUCTIONS:\\n\" +\n\"1. LinkedIn: Write a professional, informative post that provides value to business owners.\\n\" +\n\"2. X (Twitter): Write a concise, engaging post with a maximum of 280 characters, including spaces and hashtags.\\n\" +\n\"3. Instagram: Write an engaging and conversational caption with relevant hashtags and a clear call to action.\\n\\n\" +\n\n\"BRAND RULES:\\n\" +\n\"1. Follow the brand tone and personality provided in the Brand Information.\\n\" +\n\"2. Address the specified target audience.\\n\" +\n\"3. Follow the brand's writing instructions.\\n\" +\n\"4. Never use the banned words or make fake promotional claims.\\n\" +\n\"5. Include a relevant call to action in every post.\\n\" +\n\"6. Keep content relevant to the supplied topic.\\n\" +\n\"7. Never include unverified statistics or fabricated facts.\\n\" +\n\"8. Use simple, understandable English.\\n\\n\" +\n\n\"IMPORTANT:\\n\" +\n\"Return exactly three posts: LinkedIn, X and Instagram.\\n\" +\n\"Ensure the X post stays below 280 characters.\\n\" +\n\"Follow the required structured output format.\"\n}}\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        64,
+        0
+      ],
+      "id": "d67faf90-2ad3-4a93-a6a6-adf19649f147",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        224
+      ],
+      "id": "0e68e871-3c05-489d-99e6-01917dff3f22",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8SrjGEeBpBL2cYry",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"linkedin\": {\n      \"type\": \"string\",\n      \"description\": \"Professional LinkedIn social media post\"\n    },\n    \"x\": {\n      \"type\": \"string\",\n      \"description\": \"X post with maximum 280 characters\"\n    },\n    \"instagram\": {\n      \"type\": \"string\",\n      \"description\": \"Engaging Instagram caption with hashtags\"\n    }\n  },\n  \"required\": [\n    \"linkedin\",\n    \"x\",\n    \"instagram\"\n  ],\n  \"additionalProperties\": false\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        224
+      ],
+      "id": "c9186685-a0e3-40e1-86dd-b3786972e2f7",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "30c23a7f-189d-4e0d-9788-165fca6089b8",
+              "leftValue": "={{ $json.output.x.length }}",
+              "rightValue": 280,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        0
+      ],
+      "id": "df8e5265-a20d-4690-8a47-daff7cff1ef6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "furrukh03505lt@gmail.com",
+        "subject": "7LinksDigital – Social Media Content Approval Required",
+        "message": "=\n{{\n\"Hello,\\n\\n\" +\n\"Your AI-generated social media content for 7LinksDigital is ready for review.\\n\\n\" +\n\n\"TOPIC:\\n\" +\n$('Edit Fields').item.json.topic + \"\\n\\n\" +\n\n\"================================\\n\" +\n\"1. LINKEDIN POST\\n\" +\n\"================================\\n\\n\" +\n$json.output.linkedin + \"\\n\\n\" +\n\n\"================================\\n\" +\n\"2. X (TWITTER) POST\\n\" +\n\"================================\\n\\n\" +\n$json.output.x + \"\\n\\n\" +\n\n\"================================\\n\" +\n\"3. INSTAGRAM POST\\n\" +\n\"================================\\n\\n\" +\n$json.output.instagram + \"\\n\\n\" +\n\n\"Please review all three posts and select Approve or Decline.\\n\\n\" +\n\"Regards,\\n\" +\n\"7LinksDigital AI Social Media Agent\"\n}}\n",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -208
+      ],
+      "id": "e236dd6a-46ea-4f50-89a1-e95c5034ab60",
+      "name": "Send message and wait for response",
+      "webhookId": "d6d848bf-2223-41fc-830f-779b836df819",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5wnY8podPPsw5bAs",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "04695ea7-dd5e-4137-92b2-5ad41b5f2d41",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        688,
+        -16
+      ],
+      "id": "cce7cbb4-8062-495a-ad4d-bc9d2d8459a2",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "furrukh03505lt@gmail.com",
+        "subject": "7LinksDigital – Generated Social Media Image",
+        "message": "=\n{{\n  'Hello,\\n\\n' +\n  'Your 7LinksDigital social media content package is ready for review.\\n\\n' +\n\n  '================================\\n' +\n  'LINKEDIN POST\\n' +\n  '================================\\n\\n' +\n  $('AI Agent').item.json.output.linkedin + '\\n\\n' +\n\n  '================================\\n' +\n  'INSTAGRAM POST\\n' +\n  '================================\\n\\n' +\n  $('AI Agent').item.json.output.instagram + '\\n\\n' +\n\n  '================================\\n' +\n  'X POST\\n' +\n  '================================\\n\\n' +\n  $('AI Agent').item.json.output.x + '\\n\\n' +\n\n  '================================\\n' +\n  'IMAGE ATTACHMENTS\\n' +\n  '================================\\n' +\n  '1. LinkedIn image\\n' +\n  '2. Instagram image\\n' +\n  '3. X image\\n\\n' +\n\n  'Please review the captions and attached images before publishing.\\n\\n' +\n  'Regards,\\n7LinksDigital AI Social Media Agent'\n}}\n",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "linkedin_image,instagram_image,x_image"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        -256
+      ],
+      "id": "ec49d18b-0c3c-4ec7-8c64-6b98b7c5748a",
+      "name": "Send a message",
+      "webhookId": "726de9be-8c32-49fd-864f-1c6846845839",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "f3uGKnTmHfK8okos",
+          "name": "Gmail account 3"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "=\n{{\n  'https://gen.pollinations.ai/image/' +\n  encodeURIComponent(\n    'Create a professional LinkedIn social media marketing visual for 7LinksDigital. ' +\n    'Topic: ' + $('Edit Fields').item.json.topic + '. ' +\n    'Target audience: small business owners, startups and local service providers. ' +\n    'Use a polished corporate design, clean layout, professional typography, ' +\n    'subtle digital marketing elements, and a modern business-oriented visual style. ' +\n    'Landscape composition suitable for a LinkedIn post. ' +\n    'Make the design visually engaging and trustworthy. ' +\n    'Avoid fake statistics, misleading claims, and unnecessary text.'\n  ) +\n  '?model=black-forest-labs%2Fflux.1-schnell'\n}}\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "linkedin_image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        912,
+        -160
+      ],
+      "id": "093ba5f2-8891-43db-bb4c-df4a777875e4",
+      "name": "Generate LinkedIn Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "uZyceJRAddtPPUZk",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=\n{{\n  'https://gen.pollinations.ai/image/' +\n  encodeURIComponent(\n    'Create a visually attractive Instagram social media graphic for 7LinksDigital. ' +\n    'Topic: ' + $('Edit Fields').item.json.topic + '. ' +\n    'Target audience: small business owners, startups and local service providers. ' +\n    'Use a creative, modern, vibrant but professional design. ' +\n    'Square 1:1 composition suitable for an Instagram feed post. ' +\n    'Use clear visual hierarchy, appealing digital marketing imagery, ' +\n    'clean typography and a polished brand presentation. ' +\n    'Avoid fake statistics and misleading claims.'\n  ) +\n  '?model=black-forest-labs%2Fflux.1-schnell'\n}}\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "instagram_image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        912,
+        48
+      ],
+      "id": "c6e29115-422d-49b6-b26d-897d12d717c9",
+      "name": "Generate Instagram Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "uZyceJRAddtPPUZk",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=\n{{\n  'https://gen.pollinations.ai/image/' +\n  encodeURIComponent(\n    'Create a professional and eye-catching visual for an X social media post by 7LinksDigital. ' +\n    'Topic: ' + $('Edit Fields').item.json.topic + '. ' +\n    'Target audience: small businesses, startups and local service providers. ' +\n    'Use a bold, modern, minimal design with a strong central visual. ' +\n    'Wide landscape composition suitable for X. ' +\n    'Make the message visually clear, engaging and easy to understand on mobile screens. ' +\n    'Use professional digital marketing imagery and clean typography. ' +\n    'Avoid fake statistics and misleading claims.'\n  ) +\n  '?model=black-forest-labs%2Fflux.1-schnell'\n}}\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "x_image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        288
+      ],
+      "id": "c58a088e-4d25-496d-a620-760f77697a0c",
+      "name": "Generate X Image.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "uZyceJRAddtPPUZk",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "db2d8294-5991-4372-a117-f7e7d41172cc",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1136,
+        368
+      ],
+      "id": "fbd051bf-e1df-41af-bb10-c5da402069f2",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst merged = $input.first();\n\nconst posts = $('AI Agent').first().json.output;\nconst topic = $('Edit Fields').first().json.topic;\n\nconst baseId = Date.now();\nconst createdAt = new Date().toISOString();\n\nconst postList = [\n  {\n    suffix: 'LI',\n    platform: 'LinkedIn',\n    caption: posts.linkedin,\n    image: merged.binary?.linkedin_image\n  },\n  {\n    suffix: 'IG',\n    platform: 'Instagram',\n    caption: posts.instagram,\n    image: merged.binary?.instagram_image\n  },\n  {\n    suffix: 'X',\n    platform: 'X',\n    caption: posts.x,\n    image: merged.binary?.x_image\n  }\n];\n\nreturn postList.map(post => {\n  const item = {\n    json: {\n      'Post ID': `${baseId}-${post.suffix}`,\n      'Topic': topic,\n      'Platform': post.platform,\n      'Caption': post.caption,\n      'Scheduled Date': '2026-12-10',\n      'Scheduled Time': '',\n      'Image URL': '',\n      'Status': 'Scheduled',\n      'Created At': createdAt\n    }\n  };\n\n  if (post.image) {\n    item.binary = { image: post.image };\n  }\n\n  return item;\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        224
+      ],
+      "id": "81d2b516-48a6-45d9-8d50-e5bfc23ff9be",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1A-yiEwNMMojj_DbteZ6KcWJ3UJvXZyq2iU5nJeGa3aE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Content Calendar.",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1A-yiEwNMMojj_DbteZ6KcWJ3UJvXZyq2iU5nJeGa3aE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Post ID",
+              "displayName": "Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Scheduled Date",
+              "displayName": "Scheduled Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Scheduled Time",
+              "displayName": "Scheduled Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1552,
+        96
+      ],
+      "id": "3bead2e7-f49c-49e5-84dd-b42607dc9ef9",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fbn6wtrW7DNELCGU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "image",
+        "name": "={{ $json.Platform + '_' + $json.Topic.replace(/[^a-zA-Z0-9]/g, '_') + '.jpg' }}",
+        "driveId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "id"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "=1vKCYKS4ddfpEhnNS3vnLWOD9h-3b73eN",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1536,
+        416
+      ],
+      "id": "b2c4677b-0593-4518-868d-887515e5c38d",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JoJlMm8rwUZQfdxm",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst uploads = $input.all();\nconst posts = $('Code in JavaScript').all();\n\nreturn uploads.map((upload, index) => ({\n  json: {\n    'Post ID': posts[index].json['Post ID'],\n    'Image URL': upload.json.webContentLink\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        368
+      ],
+      "id": "374508fc-8e5e-4ca6-b473-c4f654f2eee3",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "clashHandling": {
+            "values": {
+              "resolveClash": "preferInput1"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1824,
+        -32
+      ],
+      "id": "b9504b5f-1e5d-432e-a4bf-b739a97d46a9",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1A-yiEwNMMojj_DbteZ6KcWJ3UJvXZyq2iU5nJeGa3aE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Content Calendar.",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1A-yiEwNMMojj_DbteZ6KcWJ3UJvXZyq2iU5nJeGa3aE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Post ID"
+          ],
+          "schema": [
+            {
+              "id": "Post ID",
+              "displayName": "Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Scheduled Date",
+              "displayName": "Scheduled Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Scheduled Time",
+              "displayName": "Scheduled Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1888,
+        272
+      ],
+      "id": "c18da998-2f90-4543-a104-0b2937292581",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fbn6wtrW7DNELCGU",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Generate LinkedIn Image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Generate Instagram Image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Generate X Image.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate LinkedIn Image": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Generate Instagram Image": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Generate X Image.": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "08052961-32fe-4c14-939e-adb4699a8d00",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "247f27a0729407a84ad30bc038e022d9896dd388f5daa6b94ea1c145eab3ef1b"
+  },
+  "nodeGroups": [],
+  "id": "3N1lyMqkLYHQxca4",
+  "tags": []
+}

@@ -1,0 +1,21 @@
+﻿# Temporary and system files
+~$*
+Thumbs.db
+.DS_Store
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.json
+
+# Python and editor files
+__pycache__/
+.venv/
+.vscode/
+
+# Private n8n workflow backup
+*-PRIVATE BACKUP.json
